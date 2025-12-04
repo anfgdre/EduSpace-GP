@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="css/style.css">
+    <title>Admin Dashboard - EduSpace</title>
+</head>
+
+<body>
+
+    <section id="sidebar">
+        <a href="#" class="brand">
+            <img src="img/logo.png" alt="Logo" class="logo-img">
+            <span class="text">Admin Panel</span>
+        </a>
+        <span class="user-id-display" style="padding: 10px 20px; display: block;"></span>
+        
+        <ul class="side-menu top">
+            <li class="active">
+                <a href="#" data-home="admin-dashboard">
+                    <i class='bx bxs-dashboard'></i>
+                    <span class="text">Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" data-home="admin-reservas"> 
+                    <i class='bx bxs-calendar-check'></i>
+                    <span class="text">Gestionar Reservas</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" data-home="admin-inventario"> 
+                    <i class='bx bxs-package'></i>
+                    <span class="text">Gestionar Inventario</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" data-home="admin-salones"> 
+                    <i class='bx bxs-building-house'></i>
+                    <span class="text">Gestionar Salones</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" data-home="admin-usuarios"> 
+                    <i class='bx bxs-group'></i>
+                    <span class="text">Gestionar Usuarios</span>
+                </a>
+            </li>
+             <li>
+                <a href="#" data-home="admin-reportes"> 
+                    <i class='bx bxs-file-blank'></i>
+                    <span class="text">Reportes</span>
+                </a>
+            </li>
+        </ul>
+        <ul class="side-menu">
+            <li>
+                <a href="#" class="logout">
+                    <i class='bx bxs-log-out-circle'></i>
+                    <span class="text">Logout</span>
+                </a>
+            </li>
+        </ul>
+    </section>
+    <section id="content">
+        <nav>
+            <i class='bx bx-menu'></i>
+            <a href="#" class="nav-link">Categorías</a>
+            <form action="#">
+                <div class="form-input">
+                    <input type="search" id="search" placeholder="Search...">
+                    <button type="submit" class="search-btn"><i class='bx bx-search'></i></button>
+                </div>
+            </form>
+            <input type="checkbox" id="switch-mode" hidden>
+            <label for="switch-mode" class="switch-mode"></label>
+        </nav>
+        <main>
+            <div class="head-title">
+                <div class="left">
+                    <h1>Dashboard de Administrador</h1>
+                    <ul class="breadcrumb">
+                        <li><a href="#">Admin</a></li>
+                        <li><i class='bx bx-chevron-right'></i></li>
+                        <li><a class="active" href="#">Dashboard</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <ul class="box-info">
+                <li>
+                    <i class='bx bxs-calendar-check'></i>
+                    <span class="text">
+                        <h3 id="total-reservas">--</h3>
+                        <p>Total Reservas</p>
+                    </span>
+                </li>
+                <li>
+                    <i class='bx bxs-group'></i>
+                    <span class="text">
+                        <h3 id="total-usuarios">--</h3>
+                        <p>Total Usuarios</p>
+                    </span>
+                </li>
+                <li>
+                    <i class='bx bxs-building'></i>
+                    <span class="text">
+                        <h3 id="total-salones">--</h3>
+                        <p>Total Salones</p>
+                    </span>
+                </li>
+            </ul>
+            <div class="table-data">
+                <div class="order">
+                    <div class="head">
+                        <h3>Reservas Recientes</h3>
+                        <i class='bx bx-search'></i>
+                        <i class='bx bx-filter'></i>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Fecha Reserva</th>
+                                <th>Salón</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reservas-recientes-tbody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        </section>
+    <script src="js/script-admin.js"></script> 
+    
+    <script>
+        // --- Lógica de admin (sidebar, logout, etc.) ---
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            // --- Carga de Nombre/Rol y Logout ---
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user && user.ID_RESPONSABLE) {
+                const userIdDisplay = document.querySelector('.user-id-display');
+                if (userIdDisplay) {
+                    const rolCapitalizado = user.ROL.charAt(0).toUpperCase() + user.ROL.slice(1);
+                    userIdDisplay.innerHTML = `<b>${user.NOMBRE || user.ID_RESPONSABLE}</b><br><span style="font-size: 0.9em;">(${rolCapitalizado})</span>`;
+                    userIdDisplay.style.lineHeight = '1.4';
+                    userIdDisplay.style.paddingTop = '15px';
+                    userIdDisplay.style.paddingBottom = '15px';
+                }
+            }
+            const logo = document.querySelector('.logout');
+            if (logo) {
+                logo.addEventListener('click', function () {
+                    localStorage.removeItem('user');
+                    localStorage.removeItem('selectedMenu');
+                    location.href = 'index.html';
+                });
+            }
+
+            // --- NUEVO: Cargar datos dinámicos del Dashboard ---
+            
+            // 1. Cargar las tarjetas de estadísticas
+            async function cargarEstadisticas() {
+                try {
+                    const response = await fetch('/api/admin/dashboard-stats');
+                    if (!response.ok) throw new Error('Error al cargar estadísticas');
+                    const stats = await response.json();
+
+                    document.getElementById('total-reservas').textContent = stats.totalReservas;
+                    document.getElementById('total-usuarios').textContent = stats.totalUsuarios;
+                    document.getElementById('total-salones').textContent = stats.totalSalones;
+                } catch (error) {
+                    console.error(error);
+                    document.getElementById('total-reservas').textContent = 'Error';
+                    document.getElementById('total-usuarios').textContent = 'Error';
+                    document.getElementById('total-salones').textContent = 'Error';
+                }
+            }
+            
+            // 2. Cargar la tabla de reservas recientes
+            async function cargarReservasRecientes() {
+                const tbody = document.getElementById('reservas-recientes-tbody');
+                try {
+                    const response = await fetch('/api/admin/reservas-recientes');
+                    if (!response.ok) throw new Error('Error al cargar reservas');
+                    const reservas = await response.json();
+
+                    tbody.innerHTML = ''; // Limpiar el tbody
+
+                    if (reservas.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No hay reservas recientes.</td></tr>';
+                        return;
+                    }
+
+                    reservas.forEach(reserva => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><p>${reserva.NOMBRE_RESPONSABLE}</p></td>
+                            <td>${formatFecha(reserva.FECHA)}</td>
+                            <td>${reserva.SALON}</td>
+                            <td><span class="status ${reserva.STATUS.toLowerCase()}">${reserva.STATUS}</span></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+
+                } catch (error) {
+                    console.error(error);
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Error al cargar datos.</td></tr>';
+                }
+            }
+            
+            // Función auxiliar para formatear la fecha
+            function formatFecha(fechaISO) {
+                const date = new Date(fechaISO);
+                const day = String(date.getDate()).padStart(2, '0');
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const year = date.getFullYear();
+                return `${day}-${month}-${year}`;
+            }
+
+            // Llamar a las funciones para cargar los datos
+            cargarEstadisticas();
+            cargarReservasRecientes();
+        });
+    </script>
+    </body>
+
+</html>

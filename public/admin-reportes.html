@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <title>Reportes - Admin</title>
+    <style>
+        .report-controls {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 15px;
+            align-items: flex-end;
+        }
+        .report-controls .form-group {
+            margin-bottom: 0;
+        }
+        .report-controls label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .report-controls input,
+        .report-controls select,
+        .report-controls .btn {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid var(--grey);
+            background: var(--light-grey);
+            box-sizing: border-box; /* Importante para el padding */
+        }
+        .report-controls .btn {
+            background: var(--blue);
+            color: var(--light);
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-export {
+             background: var(--orange);
+             color: var(--light);
+             padding: 10px 15px;
+             border: none;
+             border-radius: 5px;
+             cursor: pointer;
+             font-weight: 600;
+             margin-bottom: 15px;
+             display: none; /* Oculto al inicio */
+        }
+        /* Estilos para la tabla */
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .report-table th,
+        .report-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--grey);
+        }
+        .report-table thead th {
+            background-color: var(--light-grey);
+        }
+    </style>
+</head>
+
+<body>
+
+    <section id="sidebar">
+        <a href="#" class="brand">
+            <img src="img/logo.png" alt="Logo" class="logo-img">
+            <span class="text">Admin Panel</span>
+        </a>
+        <span class="user-id-display" style="padding: 10px 20px; display: block;"></span>
+        <ul class="side-menu top">
+            <li><a href="#" data-home="admin-dashboard"><i class='bx bxs-dashboard'></i><span class="text">Dashboard</span></a></li>
+            <li><a href="#" data-home="admin-reservas"><i class='bx bxs-calendar-check'></i><span class="text">Gestionar Reservas</span></a></li>
+            <li><a href="#" data-home="admin-inventario"><i class='bx bxs-package'></i><span class="text">Gestionar Inventario</span></a></li>
+            <li><a href="#" data-home="admin-salones"><i class='bx bxs-building-house'></i><span class="text">Gestionar Salones</span></a></li>
+            <li><a href="#" data-home="admin-usuarios"><i class='bx bxs-group'></i><span class="text">Gestionar Usuarios</span></a></li>
+            <li class="active"><a href="#" data-home="admin-reportes"><i class='bx bxs-file-blank'></i><span class="text">Reportes</span></a></li>
+        </ul>
+        <ul class="side-menu">
+            <li><a href="#" class="logout"><i class='bx bxs-log-out-circle'></i><span class="text">Logout</span></a></li>
+        </ul>
+    </section>
+
+    <section id="content">
+        <nav>
+            <i class='bx bx-menu'></i>
+            <form action="#"><div class="form-input"><input type="search" id="search" placeholder="Search..."><button type="submit" class="search-btn"><i class='bx bx-search'></i></button></div></form>
+            <input type="checkbox" id="switch-mode" hidden><label for="switch-mode" class="switch-mode"></label>
+        </nav>
+        <main>
+            <div class="head-title">
+                <div class="left">
+                    <h1>Generación de Reportes</h1>
+                    <ul class="breadcrumb">
+                        <li><a href="#">Admin</a></li>
+                        <li><i class='bx bx-chevron-right'></i></li>
+                        <li><a class="active" href="#">Reportes</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="report-controls">
+                <div class="form-group">
+                    <label for="tipo-reporte">Tipo de Reporte</label>
+                    <select id="tipo-reporte">
+                        <option value="uso-salones">Estadística: Uso de Salones</option>
+                        <option value="reservas-por-usuario">Estadística: Por Usuario</option>
+                        <option value="historial-detallado">Historial Detallado (Reservas)</option>
+                        <option value="auditoria-equipos">Auditoría de Movimientos (Equipos)</option> 
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="fecha-inicio">Fecha de Inicio</label>
+                    <input type="text" id="fecha-inicio" placeholder="Seleccionar fecha...">
+                </div>
+                <div class="form-group">
+                    <label for="fecha-fin">Fecha de Fin</label>
+                    <input type="text" id="fecha-fin" placeholder="Seleccionar fecha...">
+                </div>
+                <button class="btn" id="btn-generar">Generar Reporte</button>
+            </div>
+
+            <div class="table-data">
+                <div class="order">
+                    <div class="head">
+                        <h3 id="reporte-titulo">Resultados del Reporte</h3>
+                    </div>
+                    <button class="btn-export" id="btn-exportar">Exportar a CSV</button>
+                    <div style="overflow-x: auto;">
+                        <table class="report-table">
+                            <thead id="reporte-thead"></thead>
+                            <tbody id="reporte-tbody">
+                                <tr><td colspan="3">Seleccione sus filtros y genere un reporte.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="js/script-admin.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- Lógica Admin ---
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user && user.ID_RESPONSABLE) {
+                const userIdDisplay = document.querySelector('.user-id-display');
+                if (userIdDisplay) {
+                    const rolCapitalizado = user.ROL.charAt(0).toUpperCase() + user.ROL.slice(1);
+                    userIdDisplay.innerHTML = `<b>${user.NOMBRE || user.ID_RESPONSABLE}</b><br><span style="font-size: 0.9em;">(${rolCapitalizado})</span>`;
+                    userIdDisplay.style.lineHeight = '1.4'; userIdDisplay.style.paddingTop = '15px'; userIdDisplay.style.paddingBottom = '15px';
+                }
+            }
+            const logo = document.querySelector('.logout');
+            if (logo) logo.addEventListener('click', () => { localStorage.removeItem('user'); localStorage.removeItem('selectedMenu'); location.href = 'index.html'; });
+
+            // --- Lógica Reportes ---
+            
+            flatpickr("#fecha-inicio", { dateFormat: "Y-m-d" });
+            flatpickr("#fecha-fin", { dateFormat: "Y-m-d" });
+
+            const btnGenerar = document.getElementById('btn-generar');
+            const btnExportar = document.getElementById('btn-exportar');
+            const tipoReporte = document.getElementById('tipo-reporte');
+            const fechaInicio = document.getElementById('fecha-inicio');
+            const fechaFin = document.getElementById('fecha-fin');
+            const reporteTitulo = document.getElementById('reporte-titulo');
+            const reporteThead = document.getElementById('reporte-thead');
+            const reporteTbody = document.getElementById('reporte-tbody');
+
+            btnGenerar.addEventListener('click', async () => {
+                const tipo = tipoReporte.value;
+                const inicio = fechaInicio.value;
+                const fin = fechaFin.value;
+
+                if (!inicio || !fin) return alert('Seleccione fechas.');
+
+                let url = '';
+                if (tipo === 'uso-salones') url = `/api/reportes/uso-salones?inicio=${inicio}&fin=${fin}`;
+                else if (tipo === 'reservas-por-usuario') url = `/api/reportes/reservas-por-usuario?inicio=${inicio}&fin=${fin}`;
+                else if (tipo === 'historial-detallado') url = `/api/reportes/historial-detallado?inicio=${inicio}&fin=${fin}`;
+                // NUEVA URL AGREGADA
+                else if (tipo === 'auditoria-equipos') url = `/api/reportes/auditoria?inicio=${inicio}&fin=${fin}`;
+
+                reporteTbody.innerHTML = '<tr><td colspan="5">Cargando datos...</td></tr>';
+
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error('Error al obtener datos');
+                    const data = await response.json();
+                    actualizarTabla(tipo, data);
+                    btnExportar.style.display = 'inline-block';
+                } catch (error) {
+                    console.error(error);
+                    reporteTbody.innerHTML = `<tr><td colspan="5">Error: ${error.message}</td></tr>`;
+                    btnExportar.style.display = 'none';
+                }
+            });
+
+            function actualizarTabla(tipo, data) {
+                reporteThead.innerHTML = '';
+                reporteTbody.innerHTML = '';
+                
+                if (data.length === 0) {
+                    reporteTbody.innerHTML = '<tr><td colspan="5">No hay resultados.</td></tr>';
+                    return;
+                }
+
+                if (tipo === 'uso-salones') {
+                    reporteTitulo.textContent = 'Estadística: Uso de Salones';
+                    reporteThead.innerHTML = `<tr><th>Salón</th><th>Edificio</th><th>Veces Usado</th></tr>`;
+                    data.forEach(item => {
+                        reporteTbody.innerHTML += `<tr><td>${item.SALON}</td><td>${item.EDIFICIO}</td><td>${item.VECES_USADO}</td></tr>`;
+                    });
+
+                } else if (tipo === 'reservas-por-usuario') {
+                    reporteTitulo.textContent = 'Estadística: Reservas por Usuario';
+                    reporteThead.innerHTML = `<tr><th>Nombre</th><th>ID</th><th>Total Reservas</th></tr>`;
+                    data.forEach(item => {
+                        reporteTbody.innerHTML += `<tr><td>${item.NOMBRE}</td><td>${item.ID_RESPONSABLE}</td><td>${item.TOTAL_RESERVAS}</td></tr>`;
+                    });
+
+                } else if (tipo === 'historial-detallado') {
+                    // TABLA DETALLADA DE RESERVAS
+                    reporteTitulo.textContent = 'Historial Detallado de Reservas';
+                    reporteThead.innerHTML = `
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Usuario</th>
+                            <th>Ubicación</th>
+                            <th>Horario / Duración</th>
+                            <th>Status</th>
+                            <th>Equipamiento Actual del Salón</th>
+                        </tr>
+                    `;
+                    data.forEach(item => {
+                        const equipo = item.EQUIPAMIENTO_ACTUAL ? item.EQUIPAMIENTO_ACTUAL : 'Sin equipo asignado';
+                        reporteTbody.innerHTML += `
+                            <tr>
+                                <td>${item.FECHA}</td>
+                                <td><strong>${item.USUARIO}</strong><br><small>${item.ASUNTO}</small></td>
+                                <td>${item.SALON} <br> <small>${item.EDIFICIO}</small></td>
+                                <td>${item.HORARIO_ENTRADA} - ${item.HORARIO_SALIDA}<br><strong>Duración: ${item.DURACION}</strong></td>
+                                <td>${item.STATUS}</td>
+                                <td class="equip-detail">${equipo}</td>
+                            </tr>
+                        `;
+                    });
+                
+                } else if (tipo === 'auditoria-equipos') {
+                    // NUEVA TABLA DE AUDITORÍA
+                    reporteTitulo.textContent = 'Auditoría de Movimientos de Equipo';
+                    reporteThead.innerHTML = `
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Acción</th>
+                            <th>Equipo</th>
+                            <th>Salón</th>
+                            <th>Realizado Por</th>
+                        </tr>
+                    `;
+                    data.forEach(item => {
+                        // Color para Acción (Verde para Asignar, Rojo para Retiro)
+                        const color = item.ACCION === 'ASIGNACION' ? 'green' : 'red';
+                        // Formatear fecha
+                        const fecha = new Date(item.FECHA).toLocaleString();
+
+                        reporteTbody.innerHTML += `
+                            <tr>
+                                <td>${fecha}</td>
+                                <td style="color: ${color}; font-weight: bold;">${item.ACCION}</td>
+                                <td>${item.ID_EQUIPO}</td>
+                                <td>${item.ID_SALON}</td>
+                                <td>${item.ADMIN_NOMBRE || 'Sistema'}</td>
+                            </tr>
+                        `;
+                    });
+                }
+            }
+
+            btnExportar.addEventListener('click', () => {
+                const table = document.querySelector(".report-table");
+                let csv = [];
+                const headers = [];
+                table.querySelectorAll("thead th").forEach(th => headers.push(`"${th.innerText}"`));
+                csv.push(headers.join(','));
+
+                table.querySelectorAll("tbody tr").forEach(row => {
+                    const rowData = [];
+                    row.querySelectorAll("td").forEach(td => rowData.push(`"${td.innerText.replace(/\n/g, ' ')}"`)); // Quitamos saltos de linea
+                    csv.push(rowData.join(','));
+                });
+
+                const csvContent = 'data:text/csv;charset=utf-8,' + csv.join('\n');
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement('a');
+                link.setAttribute('href', encodedUri);
+                link.setAttribute('download', `reporte_${tipoReporte.value}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+        });
+    </script>
+</body>
+</html>

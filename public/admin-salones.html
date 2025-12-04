@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="css/style.css">
+    <title>Gestión de Salones - Admin</title>
+    <style>
+        /* Estilos para el formulario y la tabla */
+        .management-card {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        .management-card h3 {
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+        .management-card .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .management-card .form-group {
+            margin-bottom: 15px;
+        }
+        .management-card label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .management-card input[type="text"],
+        .management-card input[type="number"],
+        .management-card select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid var(--grey);
+            background: var(--light-grey);
+        }
+        .management-card .btn-container {
+            margin-top: 15px;
+        }
+        .management-card .btn {
+            background: var(--blue);
+            color: var(--light);
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .management-card .btn-secondary {
+            background: var(--grey);
+            color: var(--dark);
+        }
+        .management-card .btn-danger {
+            background: var(--red);
+        }
+
+        /* Estilos para la tabla de salones */
+        .salones-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .salones-table th,
+        .salones-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--grey);
+        }
+        .salones-table thead th {
+            background-color: var(--light-grey);
+        }
+        .salones-table tr:hover {
+            background-color: var(--light-grey);
+        }
+    </style>
+</head>
+
+<body>
+
+    <section id="sidebar">
+        <a href="#" class="brand">
+            <img src="img/logo.png" alt="Logo" class="logo-img">
+            <span class="text">Admin Panel</span>
+        </a>
+        <span class="user-id-display" style="padding: 10px 20px; display: block;"></span>
+        <ul class="side-menu top">
+            <li><a href="#" data-home="admin-dashboard"><i class='bx bxs-dashboard'></i><span class="text">Dashboard</span></a></li>
+            <li><a href="#" data-home="admin-reservas"><i class='bx bxs-calendar-check'></i><span class="text">Gestionar Reservas</span></a></li>
+            <li><a href="#" data-home="admin-inventario"><i class='bx bxs-package'></i><span class="text">Gestionar Inventario</span></a></li>
+            <li class="active"><a href="#" data-home="admin-salones"><i class='bx bxs-building-house'></i><span class="text">Gestionar Salones</span></a></li>
+            <li><a href="#" data-home="admin-usuarios"><i class='bx bxs-group'></i><span class="text">Gestionar Usuarios</span></a></li>
+            <li><a href="#" data-home="admin-reportes"><i class='bx bxs-file-blank'></i><span class="text">Reportes</span></a></li>
+        </ul>
+        <ul class="side-menu">
+            <li><a href="#" class="logout"><i class='bx bxs-log-out-circle'></i><span class="text">Logout</span></a></li>
+        </ul>
+    </section>
+    <section id="content">
+        <nav>
+            <i class='bx bx-menu'></i>
+            <form action="#"><div class="form-input"><input type="search" id="search" placeholder="Search..."><button type="submit" class="search-btn"><i class='bx bx-search'></i></button></div></form>
+            <input type="checkbox" id="switch-mode" hidden><label for="switch-mode" class="switch-mode"></label>
+        </nav>
+        <main>
+            <div class="head-title">
+                <div class="left">
+                    <h1>Gestión de Salones</h1>
+                    <ul class="breadcrumb">
+                        <li><a href="#">Admin</a></li>
+                        <li><i class='bx bx-chevron-right'></i></li>
+                        <li><a class="active" href="#">Salones</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="management-card">
+                <h3 id="form-titulo">Agregar Nuevo Salón</h3>
+                <form id="salon-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="id-salon">ID Salón (Ej: T-13)</label>
+                            <input type="text" id="id-salon" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="select-edificio">Edificio</label>
+                            <select id="select-edificio" required>
+                                <option value="">Cargando edificios...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="piso">Piso</label>
+                            <input type="number" id="piso" required min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="capacidad">Capacidad</label>
+                            <input type="number" id="capacidad" required min="1">
+                        </div>
+                    </div>
+                    <div class="btn-container">
+                        <button type="submit" class="btn" id="btn-submit">Guardar Salón</button>
+                        <button type="button" class="btn btn-secondary" id="btn-cancelar" style="display: none;">Cancelar Edición</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-data">
+                <div class="order">
+                    <div class="head">
+                        <h3>Salones Registrados</h3>
+                        <i class='bx bx-search'></i>
+                    </div>
+                    <table class="salones-table">
+                        <thead>
+                            <tr>
+                                <th>ID Salón</th>
+                                <th>Edificio</th>
+                                <th>Piso</th>
+                                <th>Capacidad</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salones-tbody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        </section>
+    <script src="js/script-admin.js"></script>
+    <script>
+        // Script de esta página (admin-salones)
+        
+        // --- Lógica de admin (sidebar, logout, etc.) ---
+        document.addEventListener('DOMContentLoaded', function () {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user && user.ID_RESPONSABLE) {
+                const userIdDisplay = document.querySelector('.user-id-display');
+                if (userIdDisplay) {
+                    const rolCapitalizado = user.ROL.charAt(0).toUpperCase() + user.ROL.slice(1);
+                    userIdDisplay.innerHTML = `<b>${user.NOMBRE || user.ID_RESPONSABLE}</b><br><span style="font-size: 0.9em;">(${rolCapitalizado})</span>`;
+                    userIdDisplay.style.lineHeight = '1.4';
+                    userIdDisplay.style.paddingTop = '15px';
+                    userIdDisplay.style.paddingBottom = '15px';
+                }
+            }
+            const logo = document.querySelector('.logout');
+            if (logo) {
+                logo.addEventListener('click', function () {
+                    localStorage.removeItem('user');
+                    localStorage.removeItem('selectedMenu');
+                    location.href = 'index.html';
+                });
+            }
+
+            // --- Lógica específica de la página de Salones ---
+            
+            // Referencias
+            const form = document.getElementById('salon-form');
+            const formTitulo = document.getElementById('form-titulo');
+            const inputIdSalon = document.getElementById('id-salon');
+            const selectEdificio = document.getElementById('select-edificio');
+            const inputPiso = document.getElementById('piso');
+            const inputCapacidad = document.getElementById('capacidad');
+            const btnSubmit = document.getElementById('btn-submit');
+            const btnCancelar = document.getElementById('btn-cancelar');
+            const salonesTbody = document.getElementById('salones-tbody');
+            
+            let modoEdicion = false;
+            let idSalonEditar = null;
+
+            // Cargar Edificios en el dropdown
+            async function cargarEdificios() {
+                try {
+                    const response = await fetch('/api/edificios');
+                    const edificios = await response.json();
+                    
+                    selectEdificio.innerHTML = '<option value="">-- Seleccione un edificio --</option>';
+                    edificios.forEach(edificio => {
+                        const option = document.createElement('option');
+                        option.value = edificio.ID_EDIFICIO;
+                        option.textContent = `${edificio.ID_EDIFICIO} - ${edificio.NOMBRE}`;
+                        selectEdificio.appendChild(option);
+                    });
+                } catch (error) {
+                    console.error('Error cargando edificios:', error);
+                    selectEdificio.innerHTML = '<option value="">Error al cargar</option>';
+                }
+            }
+
+            // Cargar Salones en la tabla
+            async function cargarSalones() {
+                try {
+                    const response = await fetch('/api/salones'); // Usa la ruta existente
+                    const salones = await response.json();
+                    
+                    salonesTbody.innerHTML = '';
+                    salones.forEach(salon => {
+                        const tr = document.createElement('tr');
+                        // **IMPORTANTE: Agregamos data-attributes a los botones**
+                        tr.innerHTML = `
+                            <td>${salon.ID_SALON}</td>
+                            <td>${salon.NOMBRE_EDIFICIO} (ID: ${salon.ID_EDIFICIO})</td>
+                            <td>${salon.PISO}</td>
+                            <td>${salon.CAPACIDAD}</td>
+                            <td>
+                                <button class="btn btn-sm btn-editar" 
+                                    data-id="${salon.ID_SALON}" 
+                                    data-id_edificio="${salon.ID_EDIFICIO}" 
+                                    data-piso="${salon.PISO}" 
+                                    data-capacidad="${salon.CAPACIDAD}"
+                                >Editar</button>
+                                <button class="btn btn-danger btn-sm btn-eliminar" data-id="${salon.ID_SALON}">Eliminar</button>
+                            </td>
+                        `;
+                        salonesTbody.appendChild(tr);
+                    });
+                } catch (error) {
+                    console.error('Error cargando salones:', error);
+                    salonesTbody.innerHTML = '<tr><td colspan="5">Error al cargar salones.</td></tr>';
+                }
+            }
+
+            // Resetear el formulario a su estado inicial
+            function resetForm() {
+                form.reset();
+                formTitulo.textContent = 'Agregar Nuevo Salón';
+                btnSubmit.textContent = 'Guardar Salón';
+                inputIdSalon.disabled = false;
+                btnCancelar.style.display = 'none';
+                modoEdicion = false;
+                idSalonEditar = null;
+            }
+
+            // --- Event Listeners para CRUD ---
+
+            // 1. Enviar Formulario (para CREAR o ACTUALIZAR)
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault(); // Evitar recarga de página
+
+                const salonData = {
+                    id_salon: inputIdSalon.value.trim(),
+                    id_edificio: selectEdificio.value,
+                    piso: inputPiso.value,
+                    capacidad: inputCapacidad.value
+                };
+
+                let url = '/api/salones';
+                let method = 'POST';
+
+                // Si estamos en modo edición, cambiamos la URL y el método
+                if (modoEdicion) {
+                    url = `/api/salones/${idSalonEditar}`;
+                    method = 'PUT';
+                    // No enviamos el id_salon en el body de un PUT, ya va en la URL
+                    delete salonData.id_salon; 
+                }
+
+                try {
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(salonData)
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        alert(data.message || 'Operación exitosa');
+                        resetForm();
+                        cargarSalones(); // Recargar la tabla
+                    } else {
+                        throw new Error(data.message || 'Error al guardar el salón');
+                    }
+
+                } catch (error) {
+                    console.error('Error en el formulario:', error);
+                    alert(`Error: ${error.message}`);
+                }
+            });
+
+            // 2. Clics en la Tabla (para EDITAR o ELIMINAR)
+            salonesTbody.addEventListener('click', async (event) => {
+                const target = event.target;
+
+                // --- Botón EDITAR ---
+                if (target.classList.contains('btn-editar')) {
+                    // Llenar el formulario con los datos del botón
+                    inputIdSalon.value = target.dataset.id;
+                    selectEdificio.value = target.dataset.id_edificio;
+                    inputPiso.value = target.dataset.piso;
+                    inputCapacidad.value = target.dataset.capacidad;
+
+                    // Configurar el formulario para modo edición
+                    formTitulo.textContent = `Editando Salón: ${target.dataset.id}`;
+                    btnSubmit.textContent = 'Actualizar Salón';
+                    inputIdSalon.disabled = true; // No se puede editar el ID (llave primaria)
+                    btnCancelar.style.display = 'inline-block'; // Mostrar botón cancelar
+                    modoEdicion = true;
+                    idSalonEditar = target.dataset.id;
+                    
+                    window.scrollTo(0, 0); // Subir al inicio de la página para ver el form
+                }
+
+                // --- Botón ELIMINAR ---
+                if (target.classList.contains('btn-eliminar')) {
+                    const id_salon = target.dataset.id;
+                    
+                    if (!confirm(`¿Está seguro de que desea eliminar el salón ${id_salon}? Esta acción no se puede deshacer.`)) {
+                        return; // El usuario canceló
+                    }
+
+                    try {
+                        const response = await fetch(`/api/salones/${id_salon}`, {
+                            method: 'DELETE'
+                        });
+                        
+                        const data = await response.json();
+
+                        if (response.ok) {
+                            alert(data.message);
+                            cargarSalones(); // Recargar la tabla
+                        } else {
+                            throw new Error(data.message || 'Error al eliminar');
+                        }
+                    } catch (error) {
+                        console.error('Error al eliminar:', error);
+                        alert(`Error: ${error.message}`);
+                    }
+                }
+            });
+
+            // 3. Botón Cancelar (limpia el formulario)
+            btnCancelar.addEventListener('click', resetForm);
+
+            // --- Carga inicial ---
+            cargarEdificios();
+            cargarSalones();
+        });
+    </script>
+</body>
+</html>

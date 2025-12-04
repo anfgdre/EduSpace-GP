@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="css/style.css">
+    <title>Gestionar Reservas - Admin</title>
+</head>
+
+<body>
+
+    <section id="sidebar">
+        <a href="#" class="brand">
+            <img src="img/logo.png" alt="Logo" class="logo-img">
+            <span class="text">Admin Panel</span>
+        </a>
+        <span class="user-id-display" style="padding: 10px 20px; display: block;"></span>
+        <ul class="side-menu top">
+            <li><a href="#" data-home="admin-dashboard"><i class='bx bxs-dashboard'></i><span class="text">Dashboard</span></a></li>
+            <li class="active"><a href="#" data-home="admin-reservas"><i class='bx bxs-calendar-check'></i><span class="text">Gestionar Reservas</span></a></li>
+            <li><a href="#" data-home="admin-inventario"><i class='bx bxs-package'></i><span class="text">Gestionar Inventario</span></a></li>
+            <li><a href="#" data-home="admin-salones"><i class='bx bxs-building-house'></i><span class="text">Gestionar Salones</span></a></li>
+            <li><a href="#" data-home="admin-usuarios"><i class='bx bxs-group'></i><span class="text">Gestionar Usuarios</span></a></li>
+            <li><a href="#" data-home="admin-reportes"><i class='bx bxs-file-blank'></i><span class="text">Reportes</span></a></li>
+        </ul>
+        <ul class="side-menu">
+            <li><a href="#" class="logout"><i class='bx bxs-log-out-circle'></i><span class="text">Logout</span></a></li>
+        </ul>
+    </section>
+    <section id="content">
+        <nav>
+            <i class='bx bx-menu'></i>
+            <form action="#"><div class="form-input"><input type="search" id="search" placeholder="Search..."><button type="submit" class="search-btn"><i class='bx bx-search'></i></button></div></form>
+            <input type="checkbox" id="switch-mode" hidden><label for="switch-mode" class="switch-mode"></label>
+        </nav>
+        <main>
+            <div class="head-title">
+                <div class="left">
+                    <h1>Gestión de Todas las Reservas</h1>
+                    <ul class="breadcrumb">
+                        <li>
+                            <select id="edificio-filter" class="breadcrumb-select">
+                                <option value=''>Todos los edificios</option>
+                            </select>
+                        </li>
+                        <li><i class='bx bx-chevron-right'></i></li>
+                        <li>
+                            <select id="salon-filter" class="breadcrumb-select">
+                                <option value=''>Todos los salones</option>
+                            </select>
+                        </li>
+                        <li><i class='bx bx-chevron-right'></i></li>
+                        <li>
+                            <select id="status-filter" class="breadcrumb-select">
+                                <option value=''>Todos los estados</option>
+                                <option value='Pendiente'>Pendiente</option>
+                                <option value="Completada">Completada</option>
+                            </select>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="table-data">
+                <div class="order">
+                    <div class="head">
+                        <h3>Reservas del Sistema</h3>
+                        <i class='bx bx-search'></i>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Usuario</th> <th>Salón</th>
+                                <th>Edificio</th>
+                                <th>Fecha</th>
+                                <th>Entrada</th>
+                                <th>Salida</th>
+                                <th>Asunto</th>
+                                <th>Status</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reservas-body">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div id="modal-detalles" class="modal">
+                <div class="modal-contenido">
+                    <span class="cerrar-modal">&times;</span>
+                    <h3>Detalles de Reserva</h3>
+                    <p><strong>ID:</strong> <span id="reserva-id"></span></p>
+                    <p><strong>Usuario:</strong> <span id="reserva-usuario"></span></p>
+                    <p><strong>Salón:</strong> <span id="reserva-salon"></span></p>
+                    <p><strong>Edificio:</strong> <span id="reserva-edificio"></span></p>
+                    <p><strong>Fecha:</strong> <span id="reserva-fecha"></span></p>
+                    <p><strong>Hora de Entrada:</strong> <span id="reserva-entrada"></span></p>
+                    <p><strong>Hora de Salida:</strong> <span id="reserva-salida"></span></p>
+                    <p><strong>Asunto:</strong> <span id="reserva-asunto"></span></p>
+                    <p><strong>Status:</strong> <span id="reserva-status"></span></p>
+                    <button id="btn-completar" class="btn">Completar Reserva</button>
+                    <button id="btn-borrar" class="btn btn-danger">Borrar Reserva</button>
+                </div>
+            </div>
+            
+        </main>
+        </section>
+    <script src="js/script-admin.js"></script>
+    <script>
+        // --- Lógica de admin (sidebar, logout, etc.) ---
+        document.addEventListener('DOMContentLoaded', function () {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user && user.ID_RESPONSABLE) {
+                const userIdDisplay = document.querySelector('.user-id-display');
+                if (userIdDisplay) {
+                    const rolCapitalizado = user.ROL.charAt(0).toUpperCase() + user.ROL.slice(1);
+                    userIdDisplay.innerHTML = `<b>${user.NOMBRE || user.ID_RESPONSABLE}</b><br><span style="font-size: 0.9em;">(${rolCapitalizado})</span>`;
+                    userIdDisplay.style.lineHeight = '1.4';
+                    userIdDisplay.style.paddingTop = '15px';
+                    userIdDisplay.style.paddingBottom = '15px';
+                }
+            }
+            const logo = document.querySelector('.logout');
+            if (logo) {
+                logo.addEventListener('click', function () {
+                    localStorage.removeItem('user');
+                    localStorage.removeItem('selectedMenu');
+                    location.href = 'index.html';
+                });
+            }
+
+            // --- Lógica específica de la página de Reservas (Admin) ---
+            
+            let currentStatus = '';
+            let currentSalon = '';
+            let currentEdificio = '';
+            let reservaActual = null;
+            
+            const modal = document.getElementById('modal-detalles');
+            const spanCerrar = document.querySelector('.cerrar-modal');
+
+            // Cargar todas las reservas al inicio
+            cargarReservas();
+
+            // Eventos de filtros
+            document.getElementById('edificio-filter').addEventListener('change', (event) => {
+                currentEdificio = event.target.value;
+                currentSalon = '';
+                document.getElementById('salon-filter').value = '';
+                cargarReservas(currentStatus, currentSalon, currentEdificio);
+            });
+            document.getElementById('salon-filter').addEventListener('change', (event) => {
+                currentSalon = event.target.value;
+                cargarReservas(currentStatus, currentSalon, currentEdificio);
+            });
+            document.getElementById('status-filter').addEventListener('change', (event) => {
+                currentStatus = event.target.value;
+                cargarReservas(currentStatus, currentSalon, currentEdificio);
+            });
+
+            // Función para cargar las reservas
+            async function cargarReservas(status = '', salon = '', edificio = '') {
+                try {
+                    // ¡Llamamos al nuevo endpoint de admin!
+                    const url = `/api/admin/reservas?status=${status}&salon=${salon}&edificio=${edificio}`;
+                    
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error('Error al obtener las reservaciones');
+                    
+                    const reservas = await response.json();
+                    
+                    const reservasContainer = document.getElementById('reservas-body');
+                    reservasContainer.innerHTML = '';
+
+                    // Llenar la tabla
+                    reservas.forEach(reserva => {
+                        const row = document.createElement('tr');
+                        row.classList.add("reser-row"); // Para el search
+                        row.innerHTML = `
+                            <td>${reserva.ID_RESERVACION}</td>
+                            <td>${reserva.NOMBRE_RESPONSABLE}</td> <td>${reserva.SALON}</td>
+                            <td>${reserva.EDIFICIO}</td>
+                            <td>${formatFecha(reserva.FECHA)}</td>
+                            <td>${reserva.HORARIO_ENTRADA}</td>
+                            <td>${reserva.HORARIO_SALIDA}</td>
+                            <td>${reserva.ASUNTO}</td>
+                            <td><span class="status ${reserva.STATUS.toLowerCase()}">${reserva.STATUS}</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    ${reserva.STATUS === 'Pendiente' ? `
+                                        <button class="btn-complete" title="Completar">
+                                            <i class='bx bx-check-circle'></i>
+                                        </button>
+                                    ` : ''}
+                                    <button class="btn-delete" title="Eliminar">
+                                        <i class='bx bx-trash'></i>
+                                    </button>
+                                </div>
+                            </td>
+                        `;
+
+                        // --- Eventos de botones y fila ---
+                        const deleteBtn = row.querySelector('.btn-delete');
+                        const completeBtn = row.querySelector('.btn-complete');
+
+                        deleteBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            borrarReserva(reserva.ID_RESERVACION);
+                        });
+
+                        if (completeBtn) {
+                            completeBtn.addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                completarReserva(reserva.ID_RESERVACION);
+                            });
+                        }
+
+                        row.addEventListener('click', (e) => {
+                            if (!e.target.closest('button')) {
+                                mostrarModalDetalles(reserva);
+                            }
+                        });
+
+                        reservasContainer.appendChild(row);
+                    });
+
+                    // Poblar filtros (si es necesario)
+                    if (document.getElementById('edificio-filter').options.length <= 1) {
+                        const edificios = [...new Set(reservas.map(r => r.EDIFICIO))];
+                        edificios.sort().forEach(ed => {
+                            const option = document.createElement('option');
+                            option.value = ed; option.textContent = ed;
+                            document.getElementById('edificio-filter').appendChild(option);
+                        });
+                    }
+                    
+                    // Actualizar dropdown de salones basado en el edificio
+                    const salonFilter = document.getElementById('salon-filter');
+                    salonFilter.innerHTML = '<option value="">Todos los salones</option>';
+                    const salonesFiltrados = edificio ? reservas.filter(r => r.EDIFICIO === edificio) : reservas;
+                    const salones = [...new Set(salonesFiltrados.map(r => r.SALON))];
+                    salones.sort().forEach(sal => {
+                        const option = document.createElement('option');
+                        option.value = sal; option.textContent = sal;
+                        salonFilter.appendChild(option);
+                    });
+
+                } catch (error) {
+                    console.error('Error al cargar las reservas:', error);
+                }
+            }
+            
+            // --- Funciones de formato y búsqueda ---
+            function formatFecha(fechaISO) {
+                const date = new Date(fechaISO);
+                const day = String(date.getDate()).padStart(2, '0');
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const year = date.getFullYear();
+                return `${day}-${month}-${year}`;
+            }
+
+            document.addEventListener("keyup", e => {
+                if (e.target.matches("#search")) {
+                    document.querySelectorAll('.reser-row').forEach(row => {
+                        row.textContent.toLowerCase().includes(e.target.value.toLowerCase())
+                            ? row.classList.remove("filter")
+                            : row.classList.add("filter");
+                    });
+                }
+            });
+
+            // --- Funciones del Modal ---
+            function mostrarModalDetalles(reserva) {
+                reservaActual = reserva;
+                document.getElementById('reserva-id').textContent = reserva.ID_RESERVACION;
+                document.getElementById('reserva-usuario').textContent = `${reserva.NOMBRE_RESPONSABLE} (ID: ${reserva.ID_RESPONSABLE})`;
+                document.getElementById('reserva-salon').textContent = reserva.SALON;
+                document.getElementById('reserva-edificio').textContent = reserva.EDIFICIO;
+                document.getElementById('reserva-fecha').textContent = formatFecha(reserva.FECHA);
+                document.getElementById('reserva-entrada').textContent = reserva.HORARIO_ENTRADA;
+                document.getElementById('reserva-salida').textContent = reserva.HORARIO_SALIDA;
+                document.getElementById('reserva-asunto').textContent = reserva.ASUNTO;
+                document.getElementById('reserva-status').textContent = reserva.STATUS;
+
+                // Mostrar/Ocultar botón "Completar"
+                document.getElementById('btn-completar').style.display = (reserva.STATUS === 'Pendiente') ? 'inline-block' : 'none';
+                
+                modal.style.display = 'flex';
+            }
+
+            function cerrarModal() {
+                modal.style.display = 'none';
+                reservaActual = null;
+            }
+
+            spanCerrar.addEventListener('click', cerrarModal);
+            window.addEventListener('click', (event) => {
+                if (event.target === modal) cerrarModal();
+            });
+
+            // --- Acciones del Modal ---
+            document.getElementById('btn-completar').addEventListener('click', () => {
+                if (reservaActual) completarReserva(reservaActual.ID_RESERVACION);
+            });
+            document.getElementById('btn-borrar').addEventListener('click', () => {
+                if (reservaActual) borrarReserva(reservaActual.ID_RESERVACION);
+            });
+
+
+            // --- Funciones de Acción (Completar / Borrar) ---
+            async function completarReserva(idReservacion) {
+                try {
+                    // Reutilizamos el endpoint existente
+                    const response = await fetch(`/api/reservas/${idReservacion}/completar`, {
+                        method: 'PUT',
+                    });
+                    if (response.ok) {
+                        alert('Reserva completada exitosamente');
+                        cerrarModal();
+                        cargarReservas(currentStatus, currentSalon, currentEdificio);
+                    } else {
+                        alert('Error al completar la reserva');
+                    }
+                } catch (error) {
+                    console.error('Error al completar la reserva:', error);
+                }
+            }
+
+            async function borrarReserva(idReservacion) {
+                // Admin no necesita contraseña, solo confirmación
+                if (!confirm(`¿Está seguro de que desea eliminar la reserva ID: ${idReservacion}?`)) {
+                    return;
+                }
+                
+                try {
+                    // Reutilizamos el endpoint existente
+                    const response = await fetch(`/api/reservas/${idReservacion}`, {
+                        method: 'DELETE',
+                    });
+                    if (response.ok) {
+                        alert('Reserva eliminada exitosamente');
+                        cerrarModal();
+                        cargarReservas(currentStatus, currentSalon, currentEdificio);
+                    } else {
+                        alert('Error al eliminar la reserva');
+                    }
+                } catch (error) {
+                    console.error('Error al eliminar la reserva:', error);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

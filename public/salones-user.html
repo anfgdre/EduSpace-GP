@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+	<!-- Boxicons -->
+	<link href='https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css' rel='stylesheet'>
+	<!-- My CSS -->
+	<link rel="stylesheet" href="css/style.css">
+
+	<title>EduSpace Manager</title>
+</head>
+
+<body>
+
+
+	<!-- SIDEBAR -->
+	<section id="sidebar">
+		<a href="#" class="brand">
+			 <img src="img/logo.png" alt="Logo" class="logo-img">
+			<span class="text">EduSpace Manager</span>
+		</a>
+		<span class="user-id-display" style="color: #000; padding: 10px 20px; display: block; font-size: 0.9em; opacity: 0.8;"></span>
+		<ul class="side-menu top">
+			<li class="active">
+
+				<a href="#" data-home="salones-user">
+					<i class='bx bxs-dashboard'></i>
+					<span class="text">Salones</span>
+				</a>
+
+			</li>
+			<li>
+				<a href="#" data-home="reservacion-user">
+					<i class='bx bxs-shopping-bag-alt'></i>
+					<span class="text">Reservar</span>
+				</a>
+			</li>
+			<li>
+				<a href="#" data-home="reservaciones-dashboard">
+					<i class='bx bxs-doughnut-chart'></i>
+					<span class="text">Mis reservaciones</span>
+				</a>
+			</li>
+
+		</ul>
+		<ul class="side-menu">
+			
+			<li>
+				<a href="#" class="logout">
+					<i class='bx bxs-log-out-circle'></i>
+					<span class="text">Logout</span>
+				</a>
+			</li>
+		</ul>
+	</section>
+	<!-- SIDEBAR -->
+
+
+
+	<!-- CONTENT -->
+	<section id="content">
+		<!-- NAVBAR -->
+		<nav>
+			<i class='bx bx-menu'></i>
+			<a href="#" class="nav-link">Buscador</a>
+			<form action="#">
+				<div class="form-input">
+					<input type="search" id ="search" placeholder="Search...">
+					<button type="submit" class="search-btn"><i class='bx bx-search'></i></button>
+				</div>
+			</form>
+			<input type="checkbox" id="switch-mode" hidden>
+			<label for="switch-mode" class="switch-mode"></label>
+
+		</nav>
+		<!-- NAVBAR -->
+
+		<!-- MAIN -->
+		<main>
+			<div class="head-title">
+				<div class="left">
+					<h1>EduSpace Manager</h1>
+					<ul class="breadcrumb" style="flex-wrap: wrap; gap: 10px;"> <li>
+							<a href="#">Filtros:</a>
+						</li>
+						<li>
+							<select id="building-filter" class="breadcrumb-select">
+								<option value=''>Todos los edificios</option>
+							</select>
+						</li>
+						
+						<li style="display: flex; gap: 15px; align-items: center; margin-left: 10px;">
+							<label style="cursor: pointer; display: flex; align-items: center; gap: 5px;">
+								<input type="checkbox" id="chk-planta-baja"> Planta Baja
+							</label>
+							<label style="cursor: pointer; display: flex; align-items: center; gap: 5px;">
+								<input type="checkbox" id="chk-pc"> Con PC
+							</label>
+							<label style="cursor: pointer; display: flex; align-items: center; gap: 5px;">
+								<input type="checkbox" id="chk-proyector"> Con Proyector
+							</label>
+						</li>
+					</ul>
+				</div>
+
+			</div>
+
+			<ul id="salonesContainer" class="box-info">
+				<!--Botones de salones-->
+			</ul>
+
+		</main>
+		<!-- MAIN -->
+	</section>
+	<!-- CONTENT -->
+
+	<script src="js/salones-script.js"></script>
+	<script src="js/script.js"></script>
+	
+</body>
+
+</html>

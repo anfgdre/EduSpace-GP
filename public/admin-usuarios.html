@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="css/style.css">
+    <title>Gestión de Usuarios - Admin</title>
+    <style>
+        /* Estilos (son los mismos de admin-salones) */
+        .management-card {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        .management-card h3 {
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+        .management-card .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .management-card .form-group {
+            margin-bottom: 15px;
+        }
+        .management-card label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .management-card input[type="text"],
+        .management-card input[type="password"],
+        .management-card select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid var(--grey);
+            background: var(--light-grey);
+        }
+        .management-card .btn-container {
+            margin-top: 15px;
+        }
+        .management-card .btn {
+            background: var(--blue);
+            color: var(--light);
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .management-card .btn-secondary {
+            background: var(--grey);
+            color: var(--dark);
+        }
+        .management-card .btn-danger {
+            background: var(--red);
+        }
+        .usuarios-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .usuarios-table th,
+        .usuarios-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--grey);
+        }
+        .usuarios-table thead th {
+            background-color: var(--light-grey);
+        }
+        .usuarios-table tr:hover {
+            background-color: var(--light-grey);
+        }
+    </style>
+</head>
+
+<body>
+
+    <section id="sidebar">
+        <a href="#" class="brand">
+            <img src="img/logo.png" alt="Logo" class="logo-img">
+            <span class="text">Admin Panel</span>
+        </a>
+        <span class="user-id-display" style="padding: 10px 20px; display: block;"></span>
+        <ul class="side-menu top">
+            <li><a href="#" data-home="admin-dashboard"><i class='bx bxs-dashboard'></i><span class="text">Dashboard</span></a></li>
+            <li><a href="#" data-home="admin-reservas"><i class='bx bxs-calendar-check'></i><span class="text">Gestionar Reservas</span></a></li>
+            <li><a href="#" data-home="admin-inventario"><i class='bx bxs-package'></i><span class="text">Gestionar Inventario</span></a></li>
+            <li><a href="#" data-home="admin-salones"><i class='bx bxs-building-house'></i><span class="text">Gestionar Salones</span></a></li>
+            <li class="active"><a href="#" data-home="admin-usuarios"><i class='bx bxs-group'></i><span class="text">Gestionar Usuarios</span></a></li>
+            <li><a href="#" data-home="admin-reportes"><i class='bx bxs-file-blank'></i><span class="text">Reportes</span></a></li>
+        </ul>
+        <ul class="side-menu">
+            <li><a href="#" class="logout"><i class='bx bxs-log-out-circle'></i><span class="text">Logout</span></a></li>
+        </ul>
+    </section>
+    <section id="content">
+        <nav>
+            <i class='bx bx-menu'></i>
+            <form action="#"><div class="form-input"><input type="search" id="search" placeholder="Search..."><button type="submit" class="search-btn"><i class='bx bx-search'></i></button></div></form>
+            <input type="checkbox" id="switch-mode" hidden><label for="switch-mode" class="switch-mode"></label>
+        </nav>
+        <main>
+            <div class="head-title">
+                <div class="left">
+                    <h1>Gestión de Usuarios</h1>
+                    <ul class="breadcrumb">
+                        <li><a href="#">Admin</a></li>
+                        <li><i class='bx bx-chevron-right'></i></li>
+                        <li><a class="active" href="#">Usuarios</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="management-card">
+                <h3 id="form-titulo">Agregar Nuevo Usuario</h3>
+                <form id="usuario-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="id-usuario">ID Usuario (Ej: l21280568)</label>
+                            <input type="text" id="id-usuario" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="nombre-usuario">Nombre Completo</label>
+                            <input type="text" id="nombre-usuario" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password-usuario">Contraseña</label>
+                            <input type="password" id="password-usuario" required>
+                            <small id="password-helper" style="display: none; color: #888;">Dejar en blanco para no cambiar la contraseña.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="select-rol">Rol</label>
+                            <select id="select-rol" required>
+                                <option value="user">User</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="btn-container">
+                        <button type="submit" class="btn" id="btn-submit">Guardar Usuario</button>
+                        <button type="button" class="btn btn-secondary" id="btn-cancelar" style="display: none;">Cancelar Edición</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-data">
+                <div class="order">
+                    <div class="head">
+                        <h3>Usuarios Registrados</h3>
+                        <i class='bx bx-search'></i>
+                    </div>
+                    <table class="usuarios-table">
+                        <thead>
+                            <tr>
+                                <th>ID Usuario</th>
+                                <th>Nombre</th>
+                                <th>Rol</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usuarios-tbody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        </section>
+    <script src="js/script-admin.js"></script>
+    <script>
+        // Script de esta página (admin-usuarios)
+        
+        // --- Lógica de admin (sidebar, logout, etc.) ---
+        document.addEventListener('DOMContentLoaded', function () {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user && user.ID_RESPONSABLE) {
+                const userIdDisplay = document.querySelector('.user-id-display');
+                if (userIdDisplay) {
+                    const rolCapitalizado = user.ROL.charAt(0).toUpperCase() + user.ROL.slice(1);
+                    userIdDisplay.innerHTML = `<b>${user.NOMBRE || user.ID_RESPONSABLE}</b><br><span style="font-size: 0.9em;">(${rolCapitalizado})</span>`;
+                    userIdDisplay.style.lineHeight = '1.4';
+                    userIdDisplay.style.paddingTop = '15px';
+                    userIdDisplay.style.paddingBottom = '15px';
+                }
+            }
+            const logo = document.querySelector('.logout');
+            if (logo) {
+                logo.addEventListener('click', function () {
+                    localStorage.removeItem('user');
+                    localStorage.removeItem('selectedMenu');
+                    location.href = 'index.html';
+                });
+            }
+
+            // --- Lógica específica de la página de Usuarios ---
+            
+            // Referencias
+            const form = document.getElementById('usuario-form');
+            const formTitulo = document.getElementById('form-titulo');
+            const inputIdUsuario = document.getElementById('id-usuario');
+            const inputNombre = document.getElementById('nombre-usuario');
+            const inputPassword = document.getElementById('password-usuario');
+            const passwordHelper = document.getElementById('password-helper');
+            const selectRol = document.getElementById('select-rol');
+            const btnSubmit = document.getElementById('btn-submit');
+            const btnCancelar = document.getElementById('btn-cancelar');
+            const usuariosTbody = document.getElementById('usuarios-tbody');
+            
+            let modoEdicion = false;
+            let idUsuarioEditar = null;
+            const adminLogueado = user.ID_RESPONSABLE; // ID del admin actual
+
+            // Cargar Usuarios en la tabla
+            async function cargarUsuarios() {
+                try {
+                    // Usamos la ruta GET /api/responsables que modificamos
+                    const response = await fetch('/api/responsables');
+                    const usuarios = await response.json();
+                    
+                    usuariosTbody.innerHTML = '';
+                    usuarios.forEach(usuario => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${usuario.ID_RESPONSABLE}</td>
+                            <td>${usuario.NOMBRE}</td>
+                            <td>${usuario.ROL}</td>
+                            <td>
+                                <button class="btn btn-sm btn-editar" 
+                                    data-id="${usuario.ID_RESPONSABLE}" 
+                                    data-nombre="${usuario.NOMBRE}" 
+                                    data-rol="${usuario.ROL}"
+                                >Editar</button>
+                                <button class="btn btn-danger btn-sm btn-eliminar" 
+                                    data-id="${usuario.ID_RESPONSABLE}"
+                                    ${usuario.ID_RESPONSABLE === adminLogueado ? 'disabled' : ''}
+                                >Eliminar</button>
+                            </td>
+                        `;
+                        // Deshabilitamos "Eliminar" para el propio admin
+                        usuariosTbody.appendChild(tr);
+                    });
+                } catch (error) {
+                    console.error('Error cargando usuarios:', error);
+                    usuariosTbody.innerHTML = '<tr><td colspan="4">Error al cargar usuarios.</td></tr>';
+                }
+            }
+
+            // Resetear el formulario
+            function resetForm() {
+                form.reset();
+                formTitulo.textContent = 'Agregar Nuevo Usuario';
+                btnSubmit.textContent = 'Guardar Usuario';
+                inputIdUsuario.disabled = false;
+                inputPassword.required = true;
+                passwordHelper.style.display = 'none';
+                btnCancelar.style.display = 'none';
+                modoEdicion = false;
+                idUsuarioEditar = null;
+            }
+
+            // --- Event Listeners para CRUD ---
+
+            // 1. Enviar Formulario (para CREAR o ACTUALIZAR)
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+
+                const usuarioData = {
+                    id_responsable: inputIdUsuario.value.trim(),
+                    nombre: inputNombre.value.trim(),
+                    rol: selectRol.value,
+                    password: inputPassword.value // Puede estar vacío en edición
+                };
+
+                let url = '/api/responsables';
+                let method = 'POST';
+
+                if (modoEdicion) {
+                    url = `/api/responsables/${idUsuarioEditar}`;
+                    method = 'PUT';
+                    delete usuarioData.id_responsable; // No enviamos el ID en el body
+                    
+                    // Si la contraseña está vacía en edición, no la enviamos
+                    if (!usuarioData.password) {
+                        delete usuarioData.password;
+                    }
+                } else {
+                    // Si es modo CREAR y la contraseña está vacía (aunque es 'required', doble check)
+                    if (!usuarioData.password) {
+                        alert('La contraseña es obligatoria para crear un nuevo usuario.');
+                        return;
+                    }
+                }
+
+                try {
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(usuarioData)
+                    });
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        alert(data.message || 'Operación exitosa');
+                        resetForm();
+                        cargarUsuarios(); // Recargar la tabla
+                    } else {
+                        throw new Error(data.message || 'Error al guardar el usuario');
+                    }
+                } catch (error) {
+                    console.error('Error en el formulario:', error);
+                    alert(`Error: ${error.message}`);
+                }
+            });
+
+            // 2. Clics en la Tabla (para EDITAR o ELIMINAR)
+            usuariosTbody.addEventListener('click', async (event) => {
+                const target = event.target;
+
+                // --- Botón EDITAR ---
+                if (target.classList.contains('btn-editar')) {
+                    inputIdUsuario.value = target.dataset.id;
+                    inputNombre.value = target.dataset.nombre;
+                    selectRol.value = target.dataset.rol;
+
+                    formTitulo.textContent = `Editando Usuario: ${target.dataset.id}`;
+                    btnSubmit.textContent = 'Actualizar Usuario';
+                    inputIdUsuario.disabled = true; // No se puede editar el ID
+                    inputPassword.required = false; // La contraseña es opcional al editar
+                    passwordHelper.style.display = 'block'; // Mostrar ayuda
+                    btnCancelar.style.display = 'inline-block';
+                    modoEdicion = true;
+                    idUsuarioEditar = target.dataset.id;
+                    
+                    window.scrollTo(0, 0); // Subir al formulario
+                }
+
+                // --- Botón ELIMINAR ---
+                if (target.classList.contains('btn-eliminar')) {
+                    const id_usuario = target.dataset.id;
+                    
+                    if (id_usuario === adminLogueado) {
+                        alert('No puedes eliminarte a ti mismo.');
+                        return;
+                    }
+
+                    if (!confirm(`¿Está seguro de que desea eliminar al usuario ${id_usuario}?`)) {
+                        return; // El usuario canceló
+                    }
+
+                    try {
+                        const response = await fetch(`/api/responsables/${id_usuario}`, {
+                            method: 'DELETE'
+                        });
+                        const data = await response.json();
+
+                        if (response.ok) {
+                            alert(data.message);
+                            cargarUsuarios(); // Recargar la tabla
+                        } else {
+                            throw new Error(data.message || 'Error al eliminar');
+                        }
+                    } catch (error) {
+                        console.error('Error al eliminar:', error);
+                        alert(`Error: ${error.message}`);
+                    }
+                }
+            });
+
+            // 3. Botón Cancelar (limpia el formulario)
+            btnCancelar.addEventListener('click', resetForm);
+
+            // --- Carga inicial ---
+            cargarUsuarios();
+        });
+    </script>
+</body>
+</html>

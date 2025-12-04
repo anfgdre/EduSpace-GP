@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="css/style.css">
+    <title>Gestión de Inventario - Admin</title>
+    <style>
+        /* Estilos para las tarjetas de gestión */
+        .management-card {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        .management-card h3 {
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+        .management-card .form-group {
+            margin-bottom: 15px;
+        }
+        .management-card label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .management-card input[type="text"],
+        .management-card input[type="number"],
+        .management-card select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid var(--grey);
+            background: var(--light-grey);
+        }
+        .management-card .btn {
+            background: var(--blue);
+            color: var(--light);
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .management-card .btn-danger {
+            background: var(--red);
+        }
+        .btn-row { display: flex; gap: 10px; }
+        .item-list {
+            list-style: none;
+            padding: 0;
+        }
+        .item-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid var(--grey);
+        }
+        .item-list li:last-child {
+            border-bottom: none;
+        }
+        /* Estilos nuevos para la tabla de detalle */
+        .detalle-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .detalle-table th, .detalle-table td { padding: 10px; text-align: left; border-bottom: 1px solid var(--grey); }
+        .detalle-table th { background: var(--light-grey); }
+        .badge-salon { background: var(--blue); color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.8em; }
+        .badge-none { background: var(--grey); color: var(--dark); padding: 4px 8px; border-radius: 4px; font-size: 0.8em; }
+    </style>
+</head>
+<body>
+
+    <section id="sidebar">
+        <a href="#" class="brand">
+            <img src="img/logo.png" alt="Logo" class="logo-img">
+            <span class="text">Admin Panel</span>
+        </a>
+        <span class="user-id-display" style="padding: 10px 20px; display: block;"></span>
+        <ul class="side-menu top">
+            <li><a href="#" data-home="admin-dashboard"><i class='bx bxs-dashboard'></i><span class="text">Dashboard</span></a></li>
+            <li><a href="#" data-home="admin-reservas"><i class='bx bxs-calendar-check'></i><span class="text">Gestionar Reservas</span></a></li>
+            <li class="active"><a href="#" data-home="admin-inventario"><i class='bx bxs-package'></i><span class="text">Gestionar Inventario</span></a></li>
+            <li><a href="#" data-home="admin-salones"><i class='bx bxs-building-house'></i><span class="text">Gestionar Salones</span></a></li>
+            <li><a href="#" data-home="admin-usuarios"><i class='bx bxs-group'></i><span class="text">Gestionar Usuarios</span></a></li>
+            <li><a href="#" data-home="admin-reportes"><i class='bx bxs-file-blank'></i><span class="text">Reportes</span></a></li>
+        </ul>
+        <ul class="side-menu">
+            <li><a href="#" class="logout"><i class='bx bxs-log-out-circle'></i><span class="text">Logout</span></a></li>
+        </ul>
+    </section>
+
+    <section id="content">
+        <nav>
+            <i class='bx bx-menu'></i>
+            <form action="#"><div class="form-input"><input type="search" id="search" placeholder="Search..."><button type="submit" class="search-btn"><i class='bx bx-search'></i></button></div></form>
+            <input type="checkbox" id="switch-mode" hidden><label for="switch-mode" class="switch-mode"></label>
+        </nav>
+        <main>
+            <div class="head-title">
+                <div class="left">
+                    <h1>Gestión de Inventario</h1>
+                    <ul class="breadcrumb">
+                        <li><a href="#">Admin</a></li>
+                        <li><i class='bx bx-chevron-right'></i></li>
+                        <li><a class="active" href="#">Inventario</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="table-data">
+                
+                <div class="management-card">
+                    <h3>Gestionar Tipos de Equipo</h3>
+                    <div class="form-group">
+                        <label for="tipo-equipo-id">ID de Equipo</label>
+                        <input type="text" id="tipo-equipo-id" placeholder="ID único del equipo (Ej: PC-101)">
+                    </div>
+                    <div class="form-group">
+                        <label for="tipo-equipo-nombre">Tipo</label>
+                        <input type="text" id="tipo-equipo-nombre" placeholder="Tipo de equipo (Ej: PC)">
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn" id="btn-agregar-equipo">Agregar Equipo</button>
+                        <button class="btn btn-danger" id="btn-eliminar-equipo-maestro">Eliminar por ID</button>
+                    </div>
+                    <hr style="margin: 20px 0;">
+                    <h4>Resumen de Tipos</h4>
+                    <ul id="lista-equipos-maestros" class="item-list"></ul>
+                </div>
+
+                <div class="management-card">
+                    <h3>Asignar Equipo a Salón</h3>
+                    <div class="form-group">
+                        <label for="select-salon">Seleccionar Salón</label>
+                        <select id="select-salon"><option value="">Cargando salones...</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="select-equipo-asignar">Equipo a Asignar (ID)</label>
+                        <input type="text" id="select-equipo-asignar" placeholder="Ej: PC-101">
+                    </div>
+                    <button class="btn" id="btn-asignar-equipo">Asignar a Salón</button>
+                    <hr style="margin: 20px 0;">
+                    <h4>Equipos en el Salón Seleccionado (<span id="salon-seleccionado-nombre">Ninguno</span>)</h4>
+                    <ul id="lista-equipos-salon" class="item-list"></ul>
+                </div>
+
+                <div class="management-card" style="grid-column: 1 / -1;"> <h3>Inventario Detallado</h3>
+                    <div class="form-group">
+                        <label for="filtro-tipo-detalle">Filtrar por Tipo</label>
+                        <select id="filtro-tipo-detalle">
+                            <option value="">Todos los equipos</option>
+                            </select>
+                    </div>
+                    <div style="max-height: 400px; overflow-y: auto;">
+                        <table class="detalle-table">
+                            <thead>
+                                <tr>
+                                    <th>ID Equipo</th>
+                                    <th>Tipo</th>
+                                    <th>Ubicación Actual</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-detalle-body">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </section>
+
+    <script src="js/script-admin.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            // --- Lógica de Admin ---
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user && user.ID_RESPONSABLE) {
+                const userIdDisplay = document.querySelector('.user-id-display');
+                if (userIdDisplay) {
+                    const rolCapitalizado = user.ROL.charAt(0).toUpperCase() + user.ROL.slice(1);
+                    userIdDisplay.innerHTML = `<b>${user.NOMBRE || user.ID_RESPONSABLE}</b><br><span style="font-size: 0.9em;">(${rolCapitalizado})</span>`;
+                    userIdDisplay.style.lineHeight = '1.4';
+                    userIdDisplay.style.paddingTop = '15px';
+                    userIdDisplay.style.paddingBottom = '15px';
+                }
+            }
+            const logo = document.querySelector('.logout');
+            if (logo) logo.addEventListener('click', () => {
+                localStorage.removeItem('user'); localStorage.removeItem('selectedMenu'); location.href = 'index.html';
+            });
+
+            // --- Referencias ---
+            const selectSalon = document.getElementById('select-salon');
+            const listaEquiposSalon = document.getElementById('lista-equipos-salon');
+            const salonSeleccionadoNombre = document.getElementById('salon-seleccionado-nombre');
+            const listaEquiposMaestros = document.getElementById('lista-equipos-maestros');
+            const btnAgregarEquipo = document.getElementById('btn-agregar-equipo');
+            const btnEliminarEquipoMaestro = document.getElementById('btn-eliminar-equipo-maestro');
+            const inputEquipoId = document.getElementById('tipo-equipo-id');
+            const inputEquipoTipo = document.getElementById('tipo-equipo-nombre');
+            const btnAsignarEquipo = document.getElementById('btn-asignar-equipo');
+            const inputEquipoAsignar = document.getElementById('select-equipo-asignar');
+
+            // Referencias NUEVAS (Tabla Detalle)
+            const filtroTipoDetalle = document.getElementById('filtro-tipo-detalle');
+            const tablaDetalleBody = document.getElementById('tabla-detalle-body');
+
+            // --- Funciones de Carga ---
+
+            async function cargarSalones() {
+                try {
+                    const response = await fetch('/api/salones');
+                    const salones = await response.json();
+                    selectSalon.innerHTML = '<option value="">-- Seleccione un salón --</option>';
+                    salones.forEach(salon => {
+                        const option = document.createElement('option');
+                        option.value = salon.ID_SALON;
+                        option.textContent = `${salon.ID_SALON}`;
+                        selectSalon.appendChild(option);
+                    });
+                } catch (error) { console.error(error); }
+            }
+
+            async function cargarEquiposMaestros() {
+                try {
+                    const response = await fetch('/api/equipos');
+                    const equipos = await response.json();
+                    listaEquiposMaestros.innerHTML = '';
+                    filtroTipoDetalle.innerHTML = '<option value="">Todos los equipos</option>'; // Reset filtro
+                    
+                    if (equipos.length === 0) listaEquiposMaestros.innerHTML = '<li>No hay equipos registrados.</li>';
+                    
+                    equipos.forEach(equipo => {
+                        // Llenar lista resumen
+                        const li = document.createElement('li');
+                        li.innerHTML = `<span><strong>${equipo.TIPO}</strong> (Total: ${equipo.CANTIDAD})</span>`;
+                        listaEquiposMaestros.appendChild(li);
+
+                        // Llenar Filtro del Detalle
+                        const option = document.createElement('option');
+                        option.value = equipo.TIPO;
+                        option.textContent = equipo.TIPO;
+                        filtroTipoDetalle.appendChild(option);
+                    });
+                } catch (error) { console.error(error); }
+            }
+
+            async function cargarEquiposDeSalon(idSalon) {
+                if (!idSalon) { listaEquiposSalon.innerHTML = ''; salonSeleccionadoNombre.textContent = 'Ninguno'; return; }
+                salonSeleccionadoNombre.textContent = idSalon;
+                try {
+                    const response = await fetch(`/api/salon_equipos?id_salon=${idSalon}`);
+                    const equipos = await response.json();
+                    listaEquiposSalon.innerHTML = '';
+                    if (equipos.length === 0) listaEquiposSalon.innerHTML = '<li>Sin equipos asignados.</li>';
+
+                    equipos.forEach(equipo => {
+                        const li = document.createElement('li');
+                        li.innerHTML = `<span><strong>${equipo.TIPO}</strong> (ID: ${equipo.ID_EQUIPO})</span> <button class="btn btn-danger btn-sm btn-quitar-equipo" data-id-equipo="${equipo.ID_EQUIPO}" data-id-salon="${idSalon}">Quitar</button>`;
+                        listaEquiposSalon.appendChild(li);
+                    });
+                } catch (error) { console.error(error); }
+            }
+
+            // NUEVA FUNCIÓN: Cargar Tabla Detallada
+            async function cargarTablaDetallada() {
+                const tipoSeleccionado = filtroTipoDetalle.value;
+                const url = `/api/admin/inventario-completo${tipoSeleccionado ? `?tipo=${tipoSeleccionado}` : ''}`;
+                
+                tablaDetalleBody.innerHTML = '<tr><td colspan="3">Cargando...</td></tr>';
+                
+                try {
+                    const response = await fetch(url);
+                    const equipos = await response.json();
+                    tablaDetalleBody.innerHTML = '';
+
+                    if (equipos.length === 0) {
+                        tablaDetalleBody.innerHTML = '<tr><td colspan="3">No se encontraron equipos.</td></tr>';
+                        return;
+                    }
+
+                    equipos.forEach(equipo => {
+                        const ubicacion = equipo.ID_SALON 
+                            ? `<span class="badge-salon">${equipo.ID_SALON}</span>` 
+                            : `<span class="badge-none">Sin asignar</span>`;
+
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${equipo.ID_EQUIPO}</td>
+                            <td>${equipo.TIPO}</td>
+                            <td>${ubicacion}</td>
+                        `;
+                        tablaDetalleBody.appendChild(row);
+                    });
+                } catch (error) { console.error(error); }
+            }
+
+            // --- Event Listeners ---
+
+            // Agregar Equipo Maestro
+            btnAgregarEquipo.addEventListener('click', async () => {
+                const id_equipo = inputEquipoId.value.trim(); const tipo = inputEquipoTipo.value.trim();
+                if (!id_equipo || !tipo) return alert('Datos incompletos.');
+                try {
+                    const response = await fetch('/api/equipos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id_equipo, tipo }) });
+                    if (response.status === 201) { alert('Agregado.'); cargarEquiposMaestros(); cargarTablaDetallada(); }
+                    else { const data = await response.json(); alert('Error: ' + data.message); }
+                } catch (error) { console.error(error); }
+            });
+
+            // Eliminar Equipo Maestro
+            btnEliminarEquipoMaestro.addEventListener('click', async () => {
+                const id_equipo = inputEquipoId.value.trim();
+                if (!id_equipo) return alert('Ingrese ID.');
+                if (!confirm(`¿Borrar ${id_equipo}?`)) return;
+                try {
+                    const response = await fetch(`/api/equipos/${id_equipo}`, { method: 'DELETE' });
+                    const data = await response.json();
+                    if (response.ok) { alert(data.message); inputEquipoId.value = ''; cargarEquiposMaestros(); cargarTablaDetallada(); }
+                    else alert('Error: ' + data.message);
+                } catch (error) { console.error(error); }
+            });
+
+            // --- MODIFICADO: Asignar a Salón (Incluye ID_ADMIN) ---
+            btnAsignarEquipo.addEventListener('click', async () => {
+                const id_salon = selectSalon.value; 
+                const id_equipo = inputEquipoAsignar.value.trim();
+                if (!id_salon || !id_equipo) return alert('Datos incompletos.');
+                
+                try {
+                    const response = await fetch('/api/salon_equipos', { 
+                        method: 'POST', 
+                        headers: { 'Content-Type': 'application/json' }, 
+                        // AQUI SE AGREGO EL ID DEL ADMIN
+                        body: JSON.stringify({ 
+                            id_salon, 
+                            id_equipo,
+                            id_admin: user.ID_RESPONSABLE 
+                        }) 
+                    });
+                    if (response.status === 201) { alert('Asignado.'); cargarEquiposDeSalon(id_salon); cargarTablaDetallada(); }
+                    else { const data = await response.json(); alert('Error: ' + data.message); }
+                } catch (error) { console.error(error); }
+            });
+
+            // --- MODIFICADO: Quitar de Salón (Incluye ID_ADMIN) ---
+            listaEquiposSalon.addEventListener('click', async (e) => {
+                if (e.target.classList.contains('btn-quitar-equipo')) {
+                    const btn = e.target;
+                    if (!confirm(`¿Quitar del salón?`)) return;
+                    try {
+                        const response = await fetch('/api/salon_equipos', { 
+                            method: 'DELETE', 
+                            headers: { 'Content-Type': 'application/json' }, 
+                            // AQUI SE AGREGO EL ID DEL ADMIN
+                            body: JSON.stringify({ 
+                                id_salon: btn.dataset.idSalon, 
+                                id_equipo: btn.dataset.idEquipo,
+                                id_admin: user.ID_RESPONSABLE 
+                            }) 
+                        });
+                        if (response.ok) { btn.closest('li').remove(); cargarTablaDetallada(); }
+                        else alert('Error.');
+                    } catch (error) { console.error(error); }
+                }
+            });
+
+            selectSalon.addEventListener('change', () => cargarEquiposDeSalon(selectSalon.value));
+            
+            // Evento para el nuevo filtro
+            filtroTipoDetalle.addEventListener('change', cargarTablaDetallada);
+
+            // Carga Inicial
+            cargarSalones();
+            cargarEquiposMaestros().then(() => cargarTablaDetallada()); 
+        });
+    </script>
+</body>
+</html>
